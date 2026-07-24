@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "khmelevsky-furniture-site",
+  "name": "khmelevskiy-furniture-studio",
   "compatibility_date": "2026-07-24",
   "assets": {
     "directory": "./dist",
