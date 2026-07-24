@@ -120,7 +120,11 @@ const SERVICES = [
 const PRODUCTION_ADDRESS = 'Ростовская область, Родионово-Несветайский район, Волошинское сельское поселение, село Генеральское, Советская улица, 4Б/2'
 const PRODUCTION_MAP_URL = `https://yandex.ru/map-widget/v1/?mode=search&text=${encodeURIComponent(PRODUCTION_ADDRESS)}&z=15`
 const PRODUCTION_MAP_LINK = `https://yandex.ru/maps/?mode=search&text=${encodeURIComponent(PRODUCTION_ADDRESS)}`
-const PRODUCTION_VIDEO_URL = (import.meta.env.VITE_PRODUCTION_VIDEO_URL || '').trim()
+const DEFAULT_PRODUCTION_VIDEO_URL = 'https://rutube.ru/video/c0e29a9c1114bde7bc7aa1026ebe545d/'
+const configuredProductionVideoUrl = (import.meta.env.VITE_PRODUCTION_VIDEO_URL || '').trim()
+const PRODUCTION_VIDEO_URL = configuredProductionVideoUrl && !/(?:youtube\.com|youtu\.be)/i.test(configuredProductionVideoUrl)
+  ? configuredProductionVideoUrl
+  : DEFAULT_PRODUCTION_VIDEO_URL
 
 const getProductionVideoEmbedUrl = (url) => {
   if (!url) return ''
@@ -142,6 +146,18 @@ const getProductionVideoEmbedUrl = (url) => {
     if (hostname === 'vimeo.com') {
       const videoId = parsedUrl.pathname.split('/').filter(Boolean).pop()
       return videoId ? `https://player.vimeo.com/video/${videoId}` : ''
+    }
+
+    if (hostname === 'rutube.ru' || hostname.endsWith('.rutube.ru')) {
+      const pathParts = parsedUrl.pathname.split('/').filter(Boolean)
+      const videoIndex = pathParts.indexOf('video')
+      const videoId = videoIndex >= 0
+        ? pathParts[videoIndex + 1]
+        : pathParts[0] === 'play' && pathParts[1] === 'embed'
+          ? pathParts[2]
+          : ''
+
+      return videoId ? `https://rutube.ru/play/embed/${videoId}` : ''
     }
 
     return url
