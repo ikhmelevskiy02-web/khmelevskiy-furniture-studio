@@ -31,6 +31,8 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          VITE_PRODUCTION_VIDEO_URL: ${{ vars.PRODUCTION_VIDEO_URL }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

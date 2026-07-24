@@ -10,6 +10,7 @@ import {
   MapPin,
   Minus,
   Phone,
+  Play,
   Plus,
   RotateCcw,
   Send,
@@ -119,6 +120,37 @@ const SERVICES = [
 const PRODUCTION_ADDRESS = 'Ростовская область, Родионово-Несветайский район, Волошинское сельское поселение, село Генеральское, Советская улица, 4Б/2'
 const PRODUCTION_MAP_URL = `https://yandex.ru/map-widget/v1/?mode=search&text=${encodeURIComponent(PRODUCTION_ADDRESS)}&z=15`
 const PRODUCTION_MAP_LINK = `https://yandex.ru/maps/?mode=search&text=${encodeURIComponent(PRODUCTION_ADDRESS)}`
+const PRODUCTION_VIDEO_URL = (import.meta.env.VITE_PRODUCTION_VIDEO_URL || '').trim()
+
+const getProductionVideoEmbedUrl = (url) => {
+  if (!url) return ''
+
+  try {
+    const parsedUrl = new URL(url)
+    const hostname = parsedUrl.hostname.replace(/^www\./, '')
+
+    if (hostname === 'youtu.be') {
+      const videoId = parsedUrl.pathname.split('/').filter(Boolean)[0]
+      return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}?rel=0` : ''
+    }
+
+    if (hostname.endsWith('youtube.com')) {
+      const videoId = parsedUrl.searchParams.get('v') || parsedUrl.pathname.split('/').filter(Boolean).pop()
+      return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}?rel=0` : ''
+    }
+
+    if (hostname === 'vimeo.com') {
+      const videoId = parsedUrl.pathname.split('/').filter(Boolean).pop()
+      return videoId ? `https://player.vimeo.com/video/${videoId}` : ''
+    }
+
+    return url
+  } catch {
+    return ''
+  }
+}
+
+const isDirectProductionVideo = /\.(?:mp4|webm|ogg)(?:$|[?#])/i.test(PRODUCTION_VIDEO_URL)
 
 const OGRN = ['11561', '71000', '457'].join('')
 const INN = ['61300', '09848'].join('')
@@ -923,11 +955,7 @@ function Services({ onOpenImage }) {
 }
 
 function Production() {
-  const placeholders = [
-    ['01', 'Цех и оборудование'],
-    ['02', 'Материалы и отделка'],
-    ['03', 'Сборка и контроль качества'],
-  ]
+  const productionVideoEmbedUrl = getProductionVideoEmbedUrl(PRODUCTION_VIDEO_URL)
 
   return (
     <section className="section production" id="production">
@@ -939,25 +967,57 @@ function Production() {
         <p>Собственное производство позволяет контролировать точность, материалы и качество исполнения на каждом этапе.</p>
       </div>
 
-      <div className="production-projects" aria-label="Будущая галерея производства">
-        {placeholders.map(([number, title]) => (
-          <div className="production-placeholder" key={number}>
-            <span>{number}</span>
-            <Factory size={28} strokeWidth={1.35} />
+      <div className={`production-video${PRODUCTION_VIDEO_URL ? ' has-video' : ''}`}>
+        {PRODUCTION_VIDEO_URL ? (
+          isDirectProductionVideo ? (
+            <video controls playsInline preload="metadata" aria-label="Видео собственного производства">
+              <source src={PRODUCTION_VIDEO_URL} />
+              Ваш браузер не поддерживает воспроизведение видео.
+            </video>
+          ) : (
+            <iframe
+              src={productionVideoEmbedUrl}
+              title="Видео собственного производства Khmelevsky Furniture Studio"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
+          )
+        ) : (
+          <div className="production-video-placeholder">
+            <span className="production-video-index">Производство · Генеральское</span>
+            <span className="production-video-play"><Play size={34} fill="currentColor" strokeWidth={1.2} /></span>
             <div>
-              <strong>{title}</strong>
-              <small>Фото скоро появится</small>
+              <strong>Полный цикл в&nbsp;движении</strong>
+              <small>Видео производства скоро появится</small>
             </div>
           </div>
-        ))}
+        )}
+        {PRODUCTION_VIDEO_URL && (
+          <span className="production-video-label"><Factory size={15} /> Собственное производство</span>
+        )}
       </div>
 
       <div className="production-location">
-        <div className="production-address">
-          <span className="production-address-icon"><MapPin size={22} strokeWidth={1.7} /></span>
-          <div>
-            <span className="eyebrow">Адрес производства</span>
-            <p>{PRODUCTION_ADDRESS}</p>
+        <div className="production-story">
+          <span className="production-story-icon"><Factory size={23} strokeWidth={1.55} /></span>
+          <div className="production-story-copy">
+            <span className="eyebrow light">Своё производство</span>
+            <h3>Полный цикл — от чертежа до&nbsp;монтажа</h3>
+            <p>
+              Все ключевые этапы выполняем на собственной площадке. Это даёт нам контроль над сроками,
+              точностью и качеством каждой детали.
+            </p>
+            <ul className="production-capabilities">
+              <li>Проектирование и конструкторская подготовка</li>
+              <li>Раскрой, кромление и сборка</li>
+              <li>Малярные и отделочные работы</li>
+              <li>Контроль качества и подготовка к монтажу</li>
+            </ul>
+            <div className="production-story-address">
+              <MapPin size={17} strokeWidth={1.7} />
+              <span>{PRODUCTION_ADDRESS}</span>
+            </div>
             <a href={PRODUCTION_MAP_LINK} target="_blank" rel="noreferrer">
               Построить маршрут <ArrowUpRight size={17} />
             </a>
