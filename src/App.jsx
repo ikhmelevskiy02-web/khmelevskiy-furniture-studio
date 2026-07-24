@@ -349,7 +349,10 @@ function ImageLightbox({ gallery, onClose }) {
   const [activeImage, setActiveImage] = useState(gallery.index ?? 0)
   const [scale, setScale] = useState(1)
   const [position, setPosition] = useState({ x: 0, y: 0 })
+  const [stageSize, setStageSize] = useState({ width: 0, height: 0 })
+  const [imageSize, setImageSize] = useState({ width: 0, height: 0 })
   const closeButton = useRef(null)
+  const stageRef = useRef(null)
   const gesture = useRef(null)
   const dragged = useRef(false)
   const images = gallery.images
@@ -357,10 +360,38 @@ function ImageLightbox({ gallery, onClose }) {
   const minScale = 1
   const maxScale = 5
 
-  const applyScale = (nextScale) => {
+  const fitRatio = imageSize.width && imageSize.height && stageSize.width && stageSize.height
+    ? Math.min(stageSize.width / imageSize.width, stageSize.height / imageSize.height)
+    : 0
+  const fittedSize = {
+    width: imageSize.width * fitRatio,
+    height: imageSize.height * fitRatio,
+  }
+
+  const clampPosition = (nextPosition, nextScale = scale) => {
+    const maxX = Math.max(0, (fittedSize.width * nextScale - stageSize.width) / 2)
+    const maxY = Math.max(0, (fittedSize.height * nextScale - stageSize.height) / 2)
+    return {
+      x: Math.min(maxX, Math.max(-maxX, nextPosition.x)),
+      y: Math.min(maxY, Math.max(-maxY, nextPosition.y)),
+    }
+  }
+
+  const applyScale = (nextScale, anchor = null) => {
     const normalized = Math.min(maxScale, Math.max(minScale, nextScale))
+    if (normalized === scale) return
+
+    let nextPosition = position
+    if (anchor && scale > 0) {
+      const ratio = normalized / scale
+      nextPosition = {
+        x: anchor.x - (anchor.x - position.x) * ratio,
+        y: anchor.y - (anchor.y - position.y) * ratio,
+      }
+    }
+
     setScale(normalized)
-    if (normalized === minScale) setPosition({ x: 0, y: 0 })
+    setPosition(normalized === minScale ? { x: 0, y: 0 } : clampPosition(nextPosition, normalized))
   }
 
   const zoomBy = (amount) => applyScale(scale + amount)
@@ -375,7 +406,28 @@ function ImageLightbox({ gallery, onClose }) {
 
   useEffect(() => {
     resetView()
+    setImageSize({ width: 0, height: 0 })
   }, [activeImage])
+
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return undefined
+
+    const measureStage = () => {
+      const bounds = stage.getBoundingClientRect()
+      setStageSize({ width: bounds.width, height: bounds.height })
+    }
+
+    measureStage()
+    const observer = new ResizeObserver(measureStage)
+    observer.observe(stage)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!fitRatio) return
+    setPosition((current) => clampPosition(current, scale))
+  }, [fitRatio, stageSize.width, stageSize.height, scale])
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow
@@ -422,13 +474,30 @@ function ImageLightbox({ gallery, onClose }) {
     return Math.hypot(second.clientX - first.clientX, second.clientY - first.clientY)
   }
 
+  const getTouchCenter = (touches) => ({
+    x: (touches[0].clientX + touches[1].clientX) / 2,
+    y: (touches[0].clientY + touches[1].clientY) / 2,
+  })
+
+  const getStagePoint = (clientX, clientY) => {
+    const bounds = stageRef.current?.getBoundingClientRect()
+    if (!bounds) return { x: 0, y: 0 }
+    return {
+      x: clientX - bounds.left - bounds.width / 2,
+      y: clientY - bounds.top - bounds.height / 2,
+    }
+  }
+
   const handleTouchStart = (event) => {
     dragged.current = false
     if (event.touches.length === 2) {
+      const center = getTouchCenter(event.touches)
       gesture.current = {
         mode: 'pinch',
         distance: getTouchDistance(event.touches),
         scale,
+        position,
+        center: getStagePoint(center.x, center.y),
       }
       return
     }
@@ -450,7 +519,16 @@ function ImageLightbox({ gallery, onClose }) {
     if (gesture.current.mode === 'pinch' && event.touches.length === 2) {
       event.preventDefault()
       const ratio = getTouchDistance(event.touches) / gesture.current.distance
-      applyScale(gesture.current.scale * ratio)
+      const nextScale = Math.min(maxScale, Math.max(minScale, gesture.current.scale * ratio))
+      const center = getTouchCenter(event.touches)
+      const stageCenter = getStagePoint(center.x, center.y)
+      const scaleRatio = nextScale / gesture.current.scale
+      const nextPosition = {
+        x: stageCenter.x - (gesture.current.center.x - gesture.current.position.x) * scaleRatio,
+        y: stageCenter.y - (gesture.current.center.y - gesture.current.position.y) * scaleRatio,
+      }
+      setScale(nextScale)
+      setPosition(nextScale === minScale ? { x: 0, y: 0 } : clampPosition(nextPosition, nextScale))
       dragged.current = true
       return
     }
@@ -458,10 +536,10 @@ function ImageLightbox({ gallery, onClose }) {
     if (gesture.current.mode === 'pan' && event.touches.length === 1) {
       event.preventDefault()
       const touch = event.touches[0]
-      setPosition({
+      setPosition(clampPosition({
         x: gesture.current.originX + touch.clientX - gesture.current.x,
         y: gesture.current.originY + touch.clientY - gesture.current.y,
-      })
+      }))
       dragged.current = true
     }
   }
@@ -502,14 +580,18 @@ function ImageLightbox({ gallery, onClose }) {
 
   const handleWheel = (event) => {
     event.preventDefault()
-    zoomBy(event.deltaY < 0 ? 0.35 : -0.35)
+    applyScale(
+      scale + (event.deltaY < 0 ? 0.35 : -0.35),
+      getStagePoint(event.clientX, event.clientY),
+    )
   }
 
-  const handleMouseDown = (event) => {
-    if (scale <= 1 || event.button !== 0) return
+  const handlePointerDown = (event) => {
+    if (event.pointerType !== 'mouse' || scale <= 1 || event.button !== 0) return
     dragged.current = false
+    event.currentTarget.setPointerCapture(event.pointerId)
     gesture.current = {
-      mode: 'pan',
+      mode: 'mouse-pan',
       x: event.clientX,
       y: event.clientY,
       originX: position.x,
@@ -517,16 +599,20 @@ function ImageLightbox({ gallery, onClose }) {
     }
   }
 
-  const handleMouseMove = (event) => {
-    if (gesture.current?.mode !== 'pan' || scale <= 1) return
-    setPosition({
+  const handlePointerMove = (event) => {
+    if (event.pointerType !== 'mouse' || gesture.current?.mode !== 'mouse-pan' || scale <= 1) return
+    setPosition(clampPosition({
       x: gesture.current.originX + event.clientX - gesture.current.x,
       y: gesture.current.originY + event.clientY - gesture.current.y,
-    })
+    }))
     dragged.current = true
   }
 
-  const handleMouseUp = () => {
+  const handlePointerUp = (event) => {
+    if (event.pointerType !== 'mouse') return
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
     gesture.current = null
   }
 
@@ -568,25 +654,41 @@ function ImageLightbox({ gallery, onClose }) {
 
       <figure className="lightbox-figure">
         <div
+          ref={stageRef}
           className={`lightbox-image-stage${scale > 1 ? ' is-zoomed' : ''}`}
           onWheel={handleWheel}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
           onTouchCancel={handleTouchEnd}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
           onClick={handleStageClick}
         >
-          <img
-            src={asset(images[activeImage])}
-            alt={`${gallery.label}${isGallery ? ` — фотография ${activeImage + 1} из ${images.length}` : ''}`}
-            draggable="false"
-            onDoubleClick={() => scale > 1 ? resetView() : applyScale(2.5)}
-            style={{ transform: `translate3d(${position.x}px, ${position.y}px, 0) scale(${scale})` }}
-          />
+          <div
+            className="lightbox-image-shell"
+            style={{
+              width: `${fittedSize.width}px`,
+              height: `${fittedSize.height}px`,
+              opacity: fitRatio ? 1 : 0,
+              transform: `translate(-50%, -50%) translate3d(${position.x}px, ${position.y}px, 0) scale(${scale})`,
+            }}
+          >
+            <img
+              src={asset(images[activeImage])}
+              alt={`${gallery.label}${isGallery ? ` — фотография ${activeImage + 1} из ${images.length}` : ''}`}
+              draggable="false"
+              onLoad={(event) => setImageSize({
+                width: event.currentTarget.naturalWidth,
+                height: event.currentTarget.naturalHeight,
+              })}
+              onDoubleClick={(event) => scale > 1
+                ? resetView()
+                : applyScale(2.5, getStagePoint(event.clientX, event.clientY))}
+            />
+          </div>
         </div>
         <figcaption onClick={onClose}>
           <span>{gallery.label}</span>
