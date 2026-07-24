@@ -19,7 +19,7 @@ import {
 import { categories, projects } from './data/portfolio.js'
 import './App.css'
 
-const PH = ['+7', '928', '229', '40', '54']
+const PH = ['+7', '918', '501', '23', '33']
 const CONTACTS = {
   phoneLabel: `${PH[0]} (${PH[1]}) ${PH[2]}-${PH[3]}-${PH[4]}`,
   phoneHref: `tel:${PH.join('')}`,
@@ -271,25 +271,20 @@ function Marquee({ items, renderItem, className = '' }) {
   )
 }
 
-function LineField({ side }) {
+function HeroContours() {
   return (
-    <div className={`line-field line-field-${side}`} aria-hidden="true">
-      {Array.from({ length: 20 }, (_, index) => (
+    <div className="hero-contours" aria-hidden="true">
+      {Array.from({ length: 5 }, (_, index) => (
         <span
-          className="curve-line"
+          className="hero-contour"
           key={index}
-          style={{ '--line-index': index, '--line-width': `${60 + index * 10}px` }}
+          style={{
+            '--contour-width': `${760 + index * 118}px`,
+            '--contour-height': `${330 + index * 72}px`,
+            '--contour-tilt': `${(index - 2) * 1.4}deg`,
+            '--contour-delay': `${index * -1.6}s`,
+          }}
         />
-      ))}
-    </div>
-  )
-}
-
-function TopLines() {
-  return (
-    <div className="top-lines" aria-hidden="true">
-      {Array.from({ length: 20 }, (_, index) => (
-        <span className="top-line" key={index} style={{ '--line-index': index }} />
       ))}
     </div>
   )
@@ -298,15 +293,7 @@ function TopLines() {
 function Hero() {
   return (
     <section className="hero" id="top">
-      <LineField side="left" />
-      <LineField side="right" />
-      <TopLines />
-      <div className="hero-mobile-art" aria-hidden="true">
-        <span className="mobile-orbit mobile-orbit-a" />
-        <span className="mobile-orbit mobile-orbit-b" />
-        <span className="mobile-orbit mobile-orbit-c" />
-        <span className="mobile-art-core"><i>KFS</i></span>
-      </div>
+      <HeroContours />
 
       <div className="hero-content">
         <Marquee
@@ -1019,15 +1006,18 @@ function Production() {
           <span className="production-story-icon"><Factory size={23} strokeWidth={1.55} /></span>
           <div className="production-story-copy">
             <span className="eyebrow light">Своё производство</span>
-            <h3>Полный цикл — от чертежа до&nbsp;монтажа</h3>
+            <span className="production-story-status"><i /> Собственная площадка · полный цикл</span>
+            <h3>От чертежа до готового изделия — внутри одной команды</h3>
             <p>
-              Все ключевые этапы выполняем на собственной площадке. Это даёт нам контроль над сроками,
-              точностью и качеством каждой детали.
+              Проектируем и изготавливаем мебель на собственной площадке, контролируя геометрию,
+              материалы, сроки и финишное качество. Малярный участок занимается подготовкой и покраской
+              мебельных фасадов и деталей — отделочный ремонт помещений мы не выполняем.
             </p>
             <ul className="production-capabilities">
               <li>Проектирование и конструкторская подготовка</li>
               <li>Раскрой, кромление и сборка</li>
-              <li>Малярные и отделочные работы</li>
+              <li>Шлифовка и малярная подготовка</li>
+              <li>Покраска мебельных фасадов и деталей</li>
               <li>Контроль качества и подготовка к монтажу</li>
             </ul>
             <div className="production-story-address">
@@ -1088,7 +1078,6 @@ function About({ onOpenImage }) {
         <div className="about-facts">
           <span><b>20+</b><small>лет опыта</small></span>
           <span><b>2500+</b><small>реализованных проектов</small></span>
-          <span><b>∞</b><small>вариантов исполнения</small></span>
         </div>
         <a className="text-link" href="#contacts">Обсудить идею <ArrowUpRight size={18} /></a>
       </div>
