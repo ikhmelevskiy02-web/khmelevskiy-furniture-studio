@@ -5,7 +5,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  Factory,
   Mail,
   MapPin,
   Minus,
@@ -45,22 +44,13 @@ const NAV_LINKS = [
   { href: '#contacts', label: 'Контакты' },
 ]
 
-const SERVICES_TICKER = [
-  'Кухни',
-  'Частные интерьеры',
-  'Мебель на заказ',
-  'Ритейл',
-  'HoReCa',
-  'Стекло и зеркала',
-]
-
 const CLIENTS = [
   { name: 'Beeline', font: 'Manrope, sans-serif', weight: 700 },
   { name: 'SOKOLOV', font: 'Georgia, serif', weight: 600 },
   { name: '585 Золотой', font: 'Manrope, sans-serif', weight: 700 },
   { name: 'Giorgio Armani', font: '"Cormorant Garamond", serif', weight: 600 },
   { name: 'RED Valentino', font: '"Cormorant Garamond", serif', weight: 600 },
-  { name: 'Picart', font: 'Georgia, serif', weight: 500 },
+  { name: 'Picard', font: 'Georgia, serif', weight: 500 },
   { name: 'SOHO Restaurant', font: 'Manrope, sans-serif', weight: 700 },
   { name: 'Siebel Jewellery', font: 'Georgia, serif', weight: 600 },
 ]
@@ -69,51 +59,51 @@ const SERVICES = [
   {
     n: '01',
     title: 'Кухни',
-    text: 'От лаконичных решений до сложных авторских проектов — с точной посадкой по месту и вниманием к каждой линии.',
+    text: 'Проектируем геометрию, хранение, технику, свет и инженерные примыкания под конкретное помещение.',
     image: 'images/workshop/workshop-kitchens.webp',
-    note: 'Точность до миллиметра',
+    note: 'Кухни по индивидуальному проекту',
   },
   {
     n: '02',
     title: 'Мебель для дома',
-    text: 'Гардеробные, гостиные, спальни и детские, спроектированные как естественное продолжение интерьера.',
+    text: 'Гардеробные, гостиные, спальни и детские с продуманным хранением и точной привязкой к архитектуре.',
     image: 'images/portfolio/apt-alye-parusa.jpg',
-    note: 'В ритме вашего дома',
+    note: 'Гардеробные, гостиные и спальни',
   },
   {
     n: '03',
     title: 'Индивидуальные решения',
     text: 'Нестандартные формы, редкие материалы и сложная инженерия по эскизам архитектора или нашей команды.',
     image: 'images/workshop/workshop-custom-solutions.webp',
-    note: 'Без типовых модулей',
+    note: 'Нестандартные узлы и формы',
   },
   {
     n: '04',
     title: 'Коммерческие пространства',
-    text: 'Ресепшн, офисы, рестораны и общественные зоны, где функциональность работает на впечатление от бренда.',
+    text: 'Ресепшн, офисы, рестораны и общественные зоны, рассчитанные на ежедневную нагрузку и требования бренда.',
     image: 'images/workshop/workshop-commercial.webp',
-    note: 'Функция становится образом',
+    note: 'Офисы, рестораны и общественные зоны',
   },
   {
     n: '05',
     title: 'Стекло и зеркала',
     text: 'Витрины, перегородки, фасады и зеркала с собственной обработкой и аккуратной интеграцией в проект.',
     image: 'images/workshop/workshop-glass-mirrors.webp',
-    note: 'Свет как материал',
+    note: 'Витрины, перегородки и фасады',
   },
   {
     n: '06',
     title: 'Двери',
-    text: 'Межкомнатные двери, скрытые полотна и декоративные порталы, выполненные в единой стилистике с интерьером.',
+    text: 'Межкомнатные двери, скрытые полотна и декоративные порталы в одном материале и цвете с мебелью.',
     image: 'images/workshop/workshop-doors.webp',
-    note: 'Продолжение архитектуры',
+    note: 'Скрытые и классические двери',
   },
   {
     n: '07',
     title: 'Ритейл',
     text: 'Торговое оборудование для магазинов, салонов и шоурумов — единый стандарт от первого объекта до сети.',
     image: 'images/portfolio/salon-avenue23.jpg',
-    note: 'Пространство работает на бренд',
+    note: 'Магазины, салоны и шоурумы',
   },
 ]
 
@@ -271,46 +261,19 @@ function Marquee({ items, renderItem, className = '' }) {
   )
 }
 
-function HeroContours() {
-  return (
-    <div className="hero-contours" aria-hidden="true">
-      {Array.from({ length: 5 }, (_, index) => (
-        <span
-          className="hero-contour"
-          key={index}
-          style={{
-            '--contour-width': `${760 + index * 118}px`,
-            '--contour-height': `${330 + index * 72}px`,
-            '--contour-tilt': `${(index - 2) * 1.4}deg`,
-            '--contour-delay': `${index * -1.6}s`,
-          }}
-        />
-      ))}
-    </div>
-  )
-}
-
 function Hero() {
   return (
     <section className="hero" id="top">
-      <HeroContours />
-
       <div className="hero-content">
-        <Marquee
-          items={SERVICES_TICKER}
-          className="hero-ticker"
-          renderItem={(item) => <span className="ticker-chip">{item}</span>}
-        />
-
-        <p className="hero-kicker">Мебельная студия полного цикла · {CONTACTS.city}</p>
+        <p className="hero-kicker">Мебель и интерьерные решения · {CONTACTS.city}</p>
 
         <h1 className="hero-title">
-          Мебель, созданная <span className="serif italic">для&nbsp;вас</span>
+          Мебель, спроектированная <span className="serif italic">для&nbsp;вашего пространства</span>
         </h1>
 
         <p className="hero-subtitle">
-          Проектируем и производим индивидуальную мебель для частных и коммерческих интерьеров —
-          от первой линии на эскизе до безупречного монтажа.
+          Проектируем и производим мебель на заказ для частных и коммерческих интерьеров.
+          От первого замера до монтажа работаем одной командой.
         </p>
 
         <div className="hero-cta">
@@ -323,7 +286,7 @@ function Hero() {
             <span className="btn-book-avatar"><Phone size={18} strokeWidth={1.9} /></span>
             <span className="btn-book-text">
               <span className="btn-book-primary">Обсудить проект</span>
-              <span className="btn-book-secondary"><span className="dot" /> Перезвоним за 15 минут</span>
+              <span className="btn-book-secondary">Написать в Telegram</span>
             </span>
           </a>
         </div>
@@ -872,10 +835,10 @@ function Portfolio({ onOpenImage }) {
       <div className="section-head editorial-head">
         <div>
           <span className="eyebrow">Избранные проекты</span>
-          <h2 className="section-title">Пространства с&nbsp;<span className="serif italic">характером</span></h2>
+          <h2 className="section-title">Пространства <span className="serif italic">с&nbsp;характером</span></h2>
         </div>
         <p className="section-lead">
-          Частные и коммерческие интерьеры, где мебель становится частью архитектуры, а не просто заполняет пространство.
+          Квартиры, дома, магазины и общественные интерьеры — от отдельных предметов до комплексного оснащения.
         </p>
       </div>
 
@@ -910,8 +873,8 @@ function Services({ onOpenImage }) {
       <div className="services-inner">
         <div className="services-intro">
           <span className="eyebrow light">Возможности</span>
-          <h2 className="section-title light-title">Мастерская <span className="serif italic">без&nbsp;границ</span></h2>
-          <p>Выберите направление — пространство справа покажет характер работы, материалы и масштаб.</p>
+          <h2 className="section-title light-title">Мастерская <span className="serif italic">для&nbsp;сложных задач</span></h2>
+          <p>Проектируем и производим кухни, корпусную мебель, двери, торговое оборудование, конструкции из стекла и зеркал.</p>
         </div>
 
         <div className="services-stage">
@@ -925,10 +888,8 @@ function Services({ onOpenImage }) {
             <div className="service-visual-shade" />
             <span className="service-visual-number">{selected.n}</span>
             <div className="service-visual-caption" key={`${selected.n}-caption`}>
-              <span>Khmelevsky studio</span>
               <p>{selected.note}</p>
             </div>
-            <span className="service-visual-orbit" aria-hidden="true" />
           </div>
 
           <div className="service-list" role="list">
@@ -964,10 +925,10 @@ function Production() {
     <section className="section production" id="production">
       <div className="production-head">
         <div>
-          <span className="eyebrow">Наше производство</span>
-          <h2 className="section-title">От идеи до готового <span className="serif italic">интерьера</span></h2>
+          <span className="eyebrow">Производство</span>
+          <h2 className="section-title">Всё начинается <span className="serif italic">в&nbsp;мастерской</span></h2>
         </div>
-        <p>Собственное производство позволяет контролировать точность, материалы и качество исполнения на каждом этапе.</p>
+        <p>В Генеральском находится наша производственная площадка. Здесь проект превращается в готовую мебель — без передачи ключевых этапов сторонним подрядчикам.</p>
       </div>
 
       <div className={`production-video${PRODUCTION_VIDEO_URL ? ' has-video' : ''}`}>
@@ -991,35 +952,33 @@ function Production() {
             <span className="production-video-index">Производство · Генеральское</span>
             <span className="production-video-play"><Play size={34} fill="currentColor" strokeWidth={1.2} /></span>
             <div>
-              <strong>Полный цикл в&nbsp;движении</strong>
+              <strong>Работа мастерской</strong>
               <small>Видео производства скоро появится</small>
             </div>
           </div>
         )}
         {PRODUCTION_VIDEO_URL && (
-          <span className="production-video-label"><Factory size={15} /> Собственное производство</span>
+          <span className="production-video-label"><MapPin size={15} /> Генеральское · Ростовская область</span>
         )}
       </div>
 
       <div className="production-location">
         <div className="production-story">
-          <span className="production-story-icon"><Factory size={23} strokeWidth={1.55} /></span>
           <div className="production-story-copy">
-            <span className="eyebrow light">Своё производство</span>
-            <span className="production-story-status"><i /> Собственная площадка · полный цикл</span>
-            <h3>От чертежа до готового изделия — внутри одной команды</h3>
+            <p className="production-story-place">Мастерская в Генеральском</p>
+            <h3>Здесь мы делаем мебель, за которую отвечаем</h3>
             <p>
-              Проектируем и изготавливаем мебель на собственной площадке, контролируя геометрию,
-              материалы, сроки и финишное качество. Малярный участок занимается подготовкой и покраской
-              мебельных фасадов и деталей — отделочный ремонт помещений мы не выполняем.
+              Команда ведёт изделие от конструкторской подготовки до контрольной сборки и монтажа.
+              Малярный участок отвечает только за подготовку и покраску мебельных фасадов и деталей:
+              ремонтом и отделкой помещений мы не занимаемся.
             </p>
-            <ul className="production-capabilities">
-              <li>Проектирование и конструкторская подготовка</li>
-              <li>Раскрой, кромление и сборка</li>
-              <li>Шлифовка и малярная подготовка</li>
-              <li>Покраска мебельных фасадов и деталей</li>
-              <li>Контроль качества и подготовка к монтажу</li>
-            </ul>
+            <ol className="production-capabilities">
+              <li><span>01</span><strong>Конструкторская подготовка</strong></li>
+              <li><span>02</span><strong>Раскрой и кромление</strong></li>
+              <li><span>03</span><strong>Сборка и проверка геометрии</strong></li>
+              <li><span>04</span><strong>Подготовка и покраска мебели</strong></li>
+              <li><span>05</span><strong>Контроль качества и монтаж</strong></li>
+            </ol>
             <div className="production-story-address">
               <MapPin size={17} strokeWidth={1.7} />
               <span>{PRODUCTION_ADDRESS}</span>
@@ -1048,7 +1007,7 @@ function About({ onOpenImage }) {
     <section className="section about" id="about">
       <div className="about-heading">
         <span className="eyebrow">О студии</span>
-        <h2 className="section-title">Не заполняем пространство. <span className="serif italic">Создаём его</span></h2>
+        <h2 className="section-title">Мебель начинается <span className="serif italic">с&nbsp;пространства</span></h2>
       </div>
 
       <div className="about-collage">
@@ -1069,12 +1028,11 @@ function About({ onOpenImage }) {
           />
         </div>
         <span className="about-stamp"><b>2003</b><small>год основания</small></span>
-        <span className="about-orbit" aria-hidden="true"><i>форма</i><i>материал</i><i>ритм</i></span>
       </div>
 
       <div className="about-manifesto">
         <p className="about-lead">Мебель должна ощущаться так, будто всегда была частью архитектуры</p>
-        <p className="about-text">Поэтому проектировщики, производство и монтажная команда работают как единая система. Мы не адаптируем готовые модули — начинаем с человека, его привычек и конкретного пространства.</p>
+        <p className="about-text">Замерщик, конструктор, производство и монтажники работают с одним проектом. Размеры, примыкания, материалы и фурнитуру согласовываем до запуска в производство.</p>
         <div className="about-facts">
           <span><b>20+</b><small>лет опыта</small></span>
           <span><b>2500+</b><small>реализованных проектов</small></span>
@@ -1091,7 +1049,7 @@ function Contact() {
       <div className="contacts-inner">
         <div className="contacts-copy">
           <span className="eyebrow light">Контакты</span>
-          <h2>Начнём с&nbsp;<span className="serif italic">разговора</span></h2>
+          <h2>Начнём <span className="serif italic">с&nbsp;разговора</span></h2>
           <p>Расскажите об идее, пространстве и желаемых сроках — мы предложим следующий шаг.</p>
 
           <div className="contact-links">
@@ -1112,7 +1070,7 @@ function Footer() {
     <footer className="footer">
       <div className="footer-main">
         <BrandLogo />
-        <p>Индивидуальная мебель и интерьеры полного цикла. {CONTACTS.city}.</p>
+        <p>Проектируем и производим мебель на заказ. {CONTACTS.city}.</p>
         <a className="footer-top" href="#top">Наверх <ChevronUp size={16} /></a>
       </div>
 
