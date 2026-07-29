@@ -826,9 +826,11 @@ function ProjectTile({ project, index, onOpenImage }) {
 function Portfolio({ onOpenImage }) {
   const [active, setActive] = useState('all')
   const pageSize = 4
-  const featured = ['home', 'kitchens', 'retail', 'commercial']
-    .map((category) => projects.find((project) => project.category === category))
-    .filter(Boolean)
+  const featured = [
+    ...projects.filter((project) => project.category === 'home').slice(0, 2),
+    projects.find((project) => project.category === 'retail'),
+    projects.find((project) => project.category === 'commercial'),
+  ].filter(Boolean)
   const filtered = active === 'all' ? featured : projects.filter((project) => project.category === active)
   const [visibleCount, setVisibleCount] = useState(pageSize)
   const visibleProjects = filtered.slice(0, visibleCount)
