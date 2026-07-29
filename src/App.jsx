@@ -286,14 +286,6 @@ function Hero() {
             Смотреть проекты
             <ArrowDownRight size={18} strokeWidth={2.2} />
           </a>
-
-          <a className="btn-book" href={CONTACTS.telegramHref} target="_blank" rel="noreferrer">
-            <span className="btn-book-avatar"><Phone size={18} strokeWidth={1.9} /></span>
-            <span className="btn-book-text">
-              <span className="btn-book-primary">Обсудить проект</span>
-              <span className="btn-book-secondary">Написать в Telegram</span>
-            </span>
-          </a>
         </div>
       </div>
 
@@ -833,7 +825,20 @@ function ProjectTile({ project, index, onOpenImage }) {
 
 function Portfolio({ onOpenImage }) {
   const [active, setActive] = useState('all')
-  const filtered = active === 'all' ? projects : projects.filter((project) => project.category === active)
+  const pageSize = 4
+  const featured = ['home', 'kitchens', 'retail', 'commercial']
+    .map((category) => projects.find((project) => project.category === category))
+    .filter(Boolean)
+  const filtered = active === 'all' ? featured : projects.filter((project) => project.category === active)
+  const [visibleCount, setVisibleCount] = useState(pageSize)
+  const visibleProjects = filtered.slice(0, visibleCount)
+  const remaining = Math.max(0, filtered.length - visibleProjects.length)
+  const activeCategory = categories.find((category) => category.key === active)
+
+  const selectCategory = (category) => {
+    setActive(category)
+    setVisibleCount(pageSize)
+  }
 
   return (
     <section className="section works" id="works">
@@ -847,23 +852,56 @@ function Portfolio({ onOpenImage }) {
         </p>
       </div>
 
-      <div className="filters" aria-label="Фильтр проектов">
+      <div className="filters" role="tablist" aria-label="Разделы проектов">
         {categories.map((category) => (
           <button
             key={category.key}
             className={`filter ${active === category.key ? 'is-active' : ''}`}
             type="button"
-            onClick={() => setActive(category.key)}
+            role="tab"
+            aria-selected={active === category.key}
+            aria-controls="portfolio-panel"
+            onClick={() => selectCategory(category.key)}
           >
-            {category.label}
+            <span>{category.key === 'all' ? 'Избранное' : category.label}</span>
+            <span className="filter-count">
+              {category.key === 'all'
+                ? featured.length
+                : projects.filter((project) => project.category === category.key).length}
+            </span>
           </button>
         ))}
       </div>
 
-      <div className="tiles">
-        {filtered.map((project, index) => (
-          <ProjectTile key={project.images?.[0] ?? project.image} project={project} index={index} onOpenImage={onOpenImage} />
-        ))}
+      <div className="portfolio-panel-head">
+        <h3>{active === 'all' ? 'Избранные проекты' : activeCategory?.label}</h3>
+        <span>{filtered.length} объектов</span>
+      </div>
+
+      <div className="portfolio-panel" id="portfolio-panel" role="tabpanel" key={active}>
+        <div className="tiles">
+          {visibleProjects.map((project, index) => (
+            <ProjectTile key={project.images?.[0] ?? project.image} project={project} index={index} onOpenImage={onOpenImage} />
+          ))}
+        </div>
+
+        {remaining > 0 && (
+          <button
+            className="portfolio-more"
+            type="button"
+            onClick={() => setVisibleCount((current) => current + pageSize)}
+          >
+            Показать ещё {Math.min(pageSize, remaining)}
+            <Plus size={18} strokeWidth={1.8} />
+          </button>
+        )}
+
+        {remaining === 0 && filtered.length > pageSize && (
+          <button className="portfolio-more is-collapse" type="button" onClick={() => setVisibleCount(pageSize)}>
+            Свернуть раздел
+            <ChevronUp size={18} strokeWidth={1.8} />
+          </button>
+        )}
       </div>
     </section>
   )
