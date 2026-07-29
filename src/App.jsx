@@ -265,10 +265,15 @@ function Hero() {
   return (
     <section className="hero" id="top">
       <div className="hero-content">
-        <p className="hero-kicker">Мебель и интерьерные решения · {CONTACTS.city}</p>
-
         <h1 className="hero-title">
-          Мебель, спроектированная <span className="serif italic">для&nbsp;вашего пространства</span>
+          <span className="sr-only">Khmelevsky Furniture Studio — мебель для Вашего пространства</span>
+          <img
+            className="hero-brand-logo"
+            src={asset('logo-dark.png')}
+            alt=""
+            aria-hidden="true"
+          />
+          <span className="hero-brand-tagline">мебель для Вашего пространства</span>
         </h1>
 
         <p className="hero-subtitle">
@@ -690,7 +695,7 @@ function ImageLightbox({ gallery, onClose }) {
         </div>
         <figcaption onClick={onClose}>
           <span>{gallery.label}</span>
-          <span>{isGallery ? `${activeImage + 1} / ${images.length} · ` : ''}Колесо, двойной клик или жест двумя пальцами</span>
+          {isGallery && <span>{activeImage + 1} / {images.length}</span>}
         </figcaption>
       </figure>
 
