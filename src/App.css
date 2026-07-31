@@ -2676,7 +2676,11 @@ button {
 
 .production {
   padding-top: 132px;
-  padding-bottom: 132px;
+  padding-bottom: 36px;
+}
+
+.production + .about {
+  padding-top: 72px;
 }
 
 .production-head {
@@ -3072,8 +3076,12 @@ button {
     width: 100%;
     padding-top: 82px;
     padding-right: 18px;
-    padding-bottom: 82px;
+    padding-bottom: 28px;
     padding-left: 18px;
+  }
+
+  .production + .about {
+    padding-top: 64px;
   }
 
   .production-head .section-title {

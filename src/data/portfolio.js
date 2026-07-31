@@ -7,11 +7,10 @@
 // с названием проекта. Как только вы положите файл с указанным именем
 // в папку public/images/portfolio/, фотография появится автоматически.
 //
-// Категории (поле category): 'kitchens' | 'home' | 'retail' | 'commercial'
+// Категории (поле category): 'home' | 'retail' | 'commercial'
 
 export const categories = [
   { key: 'all', label: 'Все работы' },
-  { key: 'kitchens', label: 'Кухни' },
   { key: 'home', label: 'Частные дома и квартиры' },
   { key: 'retail', label: 'Магазины и торговое оборудование' },
   { key: 'commercial', label: 'Коммерческие пространства' },
@@ -68,7 +67,7 @@ export const projects = [
   },
   {
     title: 'Частный дом',
-    category: 'kitchens',
+    category: 'home',
     location: 'Ростовская область',
     image: '/images/portfolio/kitchen-yantarny.jpg',
   },
